@@ -36,6 +36,18 @@ php artisan serve
 
 Buka http://127.0.0.1:8000 lalu masuk dengan salah satu akun di atas.
 
+## Memperbarui dari versi sebelumnya
+
+Basis data yang sudah ada tidak perlu dibuat ulang. Setelah `git pull`, jalankan:
+
+```bash
+php artisan migrate
+```
+
+Migrasi ini membuat tabel `rak_maket` dan `pick_to_light_log`, mengisi pemetaan awal 5 rak maket,
+serta melengkapi gudang dan *bin code* material yang sudah ada. Galat `no such table: rak_maket`
+berarti langkah ini belum dijalankan.
+
 ## Menjalankan pengujian
 
 ```bash

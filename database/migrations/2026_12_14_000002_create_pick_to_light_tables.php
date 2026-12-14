@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -32,6 +33,43 @@ return new class extends Migration
             $t->string('pesan', 255)->nullable();
             $t->dateTime('waktu');
         });
+
+        $this->isiDataAwal();
+    }
+
+    /**
+     * Basis data yang dibuat dengan versi sebelumnya langsung siap dipakai setelah
+     * `php artisan migrate`: rak maket diisi pemetaan awal dan material yang sudah ada
+     * dilengkapi gudang serta bin code dari database/data/material.csv.
+     */
+    private function isiDataAwal(): void
+    {
+        $awal = [5 => ['GP03', '0503'], 6 => ['GP02', '2302'], 7 => ['GP03', '0203'], 8 => ['GP02', '1703'], 9 => ['GP02', '1603']];
+        foreach ($awal as $no => [$wh, $kode]) {
+            DB::table('rak_maket')->insertOrIgnore(['nomor_rak' => $no, 'warehouse' => $wh, 'kode_lokasi' => $kode, 'aktif' => true]);
+        }
+
+        $file = database_path('data/material.csv');
+        if (! is_file($file) || ! DB::table('material')->exists()) {
+            return;
+        }
+        $fh = fopen($file, 'r');
+        $header = fgetcsv($fh);
+        $iWh = array_search('warehouse', $header ?: [], true);
+        $iBin = array_search('bin_code', $header ?: [], true);
+        if ($iWh === false || $iBin === false) {
+            fclose($fh);
+            return;
+        }
+        DB::transaction(function () use ($fh, $iWh, $iBin) {
+            while (($row = fgetcsv($fh)) !== false) {
+                if (! empty($row[$iBin])) {
+                    DB::table('material')->where('stock_code', $row[0])
+                        ->update(['warehouse' => $row[$iWh] ?: null, 'bin_code' => $row[$iBin]]);
+                }
+            }
+        });
+        fclose($fh);
     }
 
     public function down(): void
