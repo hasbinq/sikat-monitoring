@@ -63,7 +63,7 @@ class PengeluaranController extends Controller
             return $p;
         });
 
-        return redirect()->route('riwayat.index')->with('sukses', 'Pengambilan tersimpan dengan '.$p->rincian()->count().' rincian material. Status: IR belum terbit.');
+        return redirect()->route('lokasi.show', $p)->with('sukses', 'Pengambilan tersimpan dengan '.$p->rincian()->count().' rincian material. Status: IR belum terbit.');
     }
 
     /** Query rincian sesuai filter; User hanya melihat bidangnya sendiri. */
@@ -133,10 +133,11 @@ class PengeluaranController extends Controller
         if ($user->hasRole('user') && (int) $pengeluaran->bidang_id !== (int) $user->bidang_id) {
             abort(403, 'Anda hanya dapat melihat pengeluaran bidang Anda.');
         }
-        $pengeluaran->load(['bidang', 'pencatat', 'rincian.material', 'rincian.dokumenIr', 'rincian.riwayat.petugas']);
+        $pengeluaran->load(['bidang', 'pencatat', 'rincian.material', 'rincian.dokumenIr']);
         return view('pengeluaran.show', [
             'p' => $pengeluaran,
-            'lihatRiwayatStatus' => $user->hasRole('ikg'),
+            'bisaLihatRiwayatStatus' => $user->hasRole('ikg'),
+            'bisaLihatLokasi' => $user->hasRole('user', 'ikg'),
         ]);
     }
 }

@@ -64,4 +64,13 @@ class HakAksesTest extends TestCase
 
     #[Test] #[TestDox('HA-10 Rendal membuka Formulir Pengambilan: akses ditolak')]
     public function ha10(): void { $this->actingAs($this->u('rendal'))->get('/formulir')->assertForbidden(); }
+
+    #[Test] #[TestDox('HA-11 Riwayat perubahan status: dapat dibuka Inventori Kontrol & Gudang, ditolak untuk Rendal')]
+    public function ha11(): void
+    {
+        $this->actingAs($this->u('mesin1'))->post('/formulir', ['tanggal_pengambilan' => '2026-12-10', 'nama_pengambil' => 'Teknisi A', 'rincian' => [['stock_code' => '000010348', 'jumlah' => 1]]]);
+        $id = Pengeluaran::first()->pengeluaran_id;
+        $this->actingAs($this->u('ikg'))->get("/riwayat/$id/status")->assertOk()->assertSee('IR belum terbit');
+        $this->actingAs($this->u('rendal'))->get("/riwayat/$id/status")->assertForbidden();
+    }
 }

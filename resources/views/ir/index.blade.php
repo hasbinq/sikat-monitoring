@@ -66,7 +66,8 @@
 
   @if ($tab === R::IR_BELUM_TERBIT)
   <div>
-    <div class="rounded-xl bg-white border border-slate-200 p-5 shadow-sm sticky top-4">
+    <button type="button" id="btnInput" onclick="bukaPanel()" class="w-full rounded-lg bg-pln-700 hover:bg-pln-800 text-white py-2.5 text-sm font-semibold {{ $errors->any() ? 'hidden' : '' }}">Input IR untuk rincian terpilih</button>
+    <div id="panelIr" class="rounded-xl bg-white border border-slate-200 p-5 shadow-sm sticky top-4 {{ $errors->any() ? '' : 'hidden' }}">
       <h2 class="text-lg font-bold text-pln-900">Input Data IR</h2>
       <p class="text-xs text-slate-500 mb-4">Pilih rincian pada tabel, lalu isi data sesuai dokumen IR yang sudah dicetak.</p>
       <div class="space-y-3">
@@ -83,6 +84,7 @@
 @endsection
 @push('scripts')
 <script>
+function bukaPanel() { document.getElementById('panelIr').classList.remove('hidden'); document.getElementById('btnInput').classList.add('hidden'); }
 function hitung() { const n = document.querySelectorAll('.cb:checked').length; ['nTerpilih','nPilih'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = n; }); }
 function konfirmasi() { hitung(); const m = document.getElementById('modal'); m.classList.remove('hidden'); m.classList.add('flex'); }
 function tutup() { const m = document.getElementById('modal'); m.classList.add('hidden'); m.classList.remove('flex'); }

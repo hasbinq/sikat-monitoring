@@ -42,7 +42,7 @@ Buka http://127.0.0.1:8000 lalu masuk dengan salah satu akun di atas.
 php artisan test --testdox
 ```
 
-27 pengujian: `BlackBoxTest` (BB-01 s.d. BB-16), `HakAksesTest` (HA-01 s.d. HA-10), dan `DataMesin1Test` (rekap 128/110/18).
+35 pengujian: `BlackBoxTest` (BB-01 s.d. BB-16), `HakAksesTest` (HA-01 s.d. HA-11), `PickToLightTest` (PL-01 s.d. PL-07), dan `DataMesin1Test` (rekap 128/110/18).
 
 ## Deploy ke Vercel
 
@@ -65,3 +65,23 @@ Bila mengubah tampilan, kompilasi ulang CSS:
 ```bash
 npx tailwindcss@3.4.17 -c tailwind.config.js -i resources/css/app.css -o public/css/app.css --minify
 ```
+
+## Fitur pendukung: Pick-to-Light (maket 5 rak ESP32)
+
+- Setelah formulir disimpan, halaman **Lokasi Material** menampilkan gudang dan *bin code* setiap rincian
+  (6 digit = lorong, rak, tingkat). Rincian yang lokasinya diwakili maket punya tombol **Nyalakan Rak**.
+- Menu **Rak Maket** (Inventori Kontrol & Gudang) mengatur pemetaan rak maket 5–9 ke awalan *bin code* dan menguji lampu.
+- Gudang dan *bin code* berasal dari laporan PLJ17S (`database/data/material.csv`, 5.303 stock code memiliki lokasi).
+
+Menjalankan perangkat di komputer gudang yang tersambung USB ke ESP32:
+
+```bash
+# unggah iot_firmware/esp32_pick_to_light.ino ke ESP32 (Arduino IDE)
+pip install pyserial
+python bridge/jembatan_esp32.py            # port dicari otomatis; atau --port COM7
+```
+
+Atur `PTL_BRIDGE_URL=http://127.0.0.1:8090` di `.env`. Jalankan Laravel di port lain (mis. `php artisan serve --port=8000`).
+Bila aplikasi dijalankan di Vercel, jembatan di komputer gudang tidak dapat dijangkau langsung, sehingga tombol
+Nyalakan Rak akan menampilkan pesan gagal; pencatatan tetap berjalan. Untuk demonstrasi maket, jalankan aplikasi
+di komputer yang sama dengan jembatan.

@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\DB;
 
 class MaterialSeeder extends Seeder
 {
-    /** Master material dari ekspor persediaan SPTN (stock code, deskripsi, satuan). */
+    /** Master material dari ekspor persediaan SPTN; warehouse dan bin code dari laporan Inventory Statistic Code & Category (PLJ17S). */
     public function run(): void
     {
         $file = database_path('data/material.csv');
@@ -15,8 +15,8 @@ class MaterialSeeder extends Seeder
         fgetcsv($fh); // header
         $batch = [];
         while (($row = fgetcsv($fh)) !== false) {
-            [$sc, $desc, $sat] = $row;
-            $batch[] = ['stock_code' => $sc, 'deskripsi' => $desc, 'satuan' => $sat ?: 'EA'];
+            [$sc, $desc, $sat, $wh, $bin] = array_pad($row, 5, null);
+            $batch[] = ['stock_code' => $sc, 'deskripsi' => $desc, 'satuan' => $sat ?: 'EA', 'warehouse' => $wh ?: null, 'bin_code' => $bin ?: null];
             if (count($batch) === 1000) {
                 DB::table('material')->insertOrIgnore($batch);
                 $batch = [];

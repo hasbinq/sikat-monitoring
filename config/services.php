@@ -35,4 +35,8 @@ return [
         ],
     ],
 
+    'pick_to_light' => [
+        'url' => env('PTL_BRIDGE_URL', 'http://127.0.0.1:8090'),
+    ],
+
 ];

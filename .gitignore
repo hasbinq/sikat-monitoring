@@ -28,3 +28,6 @@ yarn-error.log
 /sikat_monitoring
 /storage/framework/sessions/*
 !/storage/framework/sessions/.gitignore
+
+# Python
+__pycache__/

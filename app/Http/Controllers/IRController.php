@@ -69,7 +69,7 @@ class IRController extends Controller
     }
 
     /** Konfirmasi Issue selesai pada ERP Ellipse. */
-    public function issue(Request $request)
+    public function updateIssue(Request $request)
     {
         $data = $request->validate([
             'rincian_id' => ['required', 'array', 'min:1'],
