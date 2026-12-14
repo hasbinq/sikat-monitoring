@@ -27,8 +27,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/riwayat/{pengeluaran}', [PengeluaranController::class, 'show'])->name('riwayat.show');
     Route::get('/material/cari', [MaterialController::class, 'cari'])->name('material.cari');
 
-    // User
-    Route::middleware('peran:user')->group(function () {
+    // User dan Inventori Kontrol & Gudang: formulir pengambilan
+    Route::middleware('peran:user,ikg')->group(function () {
         Route::get('/formulir', [PengeluaranController::class, 'create'])->name('formulir.create');
         Route::post('/formulir', [PengeluaranController::class, 'store'])->name('formulir.store');
     });
@@ -38,6 +38,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/lokasi/{pengeluaran}', [LokasiController::class, 'show'])->name('lokasi.show');
         Route::post('/lokasi/nyala/{rincian}', [LokasiController::class, 'nyala'])->name('lokasi.nyala');
         Route::post('/lokasi/padam', [LokasiController::class, 'padam'])->name('lokasi.padam');
+        Route::post('/lokasi/nyala-stock', [LokasiController::class, 'nyalaStock'])->name('lokasi.nyala-stock');
     });
 
     // Rendal dan Inventori Kontrol & Gudang

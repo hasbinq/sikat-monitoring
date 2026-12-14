@@ -11,7 +11,7 @@ class Material extends Model
     protected $keyType = 'string';
     public $incrementing = false;
     public $timestamps = false;
-    protected $fillable = ['stock_code', 'deskripsi', 'satuan', 'warehouse', 'bin_code'];
+    protected $fillable = ['stock_code', 'deskripsi', 'satuan', 'warehouse', 'bin_code', 'stok_tercatat'];
 
     public function rincian() { return $this->hasMany(RincianPengeluaran::class, 'stock_code'); }
 

@@ -52,6 +52,24 @@ class LokasiController extends Controller
             : back()->withErrors(['rak' => $pesan.' Lokasi tetap dapat dilihat pada tabel.']);
     }
 
+    /** Dipanggil formulir saat stock code dipilih: nyalakan rak maket yang mewakili lokasinya. */
+    public function nyalaStock(Request $request, PickToLight $ptl)
+    {
+        $data = $request->validate(['stock_code' => ['required', 'exists:material,stock_code']]);
+        $m = \App\Models\Material::find($data['stock_code']);
+        $rak = RakMaket::untuk($m);
+        if (! $rak) {
+            return response()->json(['ok' => false, 'di_maket' => false, 'pesan' => 'Lokasi di luar maket']);
+        }
+        [$ok, $pesan] = $ptl->nyalakan($rak->nomor_rak);
+        PickToLightLog::create([
+            'rincian_id' => null, 'rak_id' => $rak->rak_id, 'user_id' => $request->user()->user_id,
+            'perintah' => 'NYALA', 'hasil' => $ok ? 'BERHASIL' : 'GAGAL', 'pesan' => $m->stock_code.': '.$pesan, 'waktu' => now(),
+        ]);
+        return response()->json(['ok' => $ok, 'di_maket' => true, 'rak' => $rak->nomor_rak,
+            'pesan' => $ok ? "Lampu dan alarm Rak Maket {$rak->nomor_rak} menyala" : $pesan]);
+    }
+
     public function padam(Request $request, PickToLight $ptl)
     {
         [$ok, $pesan] = $ptl->padamkan();
@@ -59,6 +77,9 @@ class LokasiController extends Controller
             'rincian_id' => $request->integer('rincian_id') ?: null, 'rak_id' => null, 'user_id' => $request->user()->user_id,
             'perintah' => 'PADAM', 'hasil' => $ok ? 'BERHASIL' : 'GAGAL', 'pesan' => $pesan, 'waktu' => now(),
         ]);
+        if ($request->expectsJson()) {
+            return response()->json(['ok' => $ok, 'pesan' => $ok ? 'Lampu dan alarm dipadamkan' : $pesan]);
+        }
         return $ok ? back()->with('sukses', 'Semua lampu rak maket dipadamkan.') : back()->withErrors(['rak' => $pesan]);
     }
 }

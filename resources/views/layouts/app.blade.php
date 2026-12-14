@@ -16,7 +16,7 @@
     'user' => ['MENU UTAMA' => [['formulir.create','Formulir Pengambilan','M12 4v16m8-8H4'], ['riwayat.index','Riwayat Pengambilan','M12 8v4l3 3M3 12a9 9 0 1018 0 9 9 0 00-18 0']]],
     'rendal' => ['MENU UTAMA' => [['tanpa-ir.index','Pengeluaran Tanpa IR','M12 9v4m0 4h.01M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z'], ['riwayat.index','Riwayat Pengeluaran','M12 8v4l3 3M3 12a9 9 0 1018 0 9 9 0 00-18 0']]],
     'ikg' => [
-      'MENU UTAMA' => [['dashboard','Dashboard','M3 13h8V3H3v10zm10 8h8V11h-8v10zM3 21h8v-6H3v6zm10-18v6h8V3h-8z'], ['tanpa-ir.index','Pengeluaran Tanpa IR','M12 9v4m0 4h.01M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z']],
+      'MENU UTAMA' => [['formulir.create','Formulir Pengambilan','M12 4v16m8-8H4'], ['dashboard','Dashboard','M3 13h8V3H3v10zm10 8h8V11h-8v10zM3 21h8v-6H3v6zm10-18v6h8V3h-8z'], ['tanpa-ir.index','Pengeluaran Tanpa IR','M12 9v4m0 4h.01M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z']],
       'ADMINISTRASI' => [['ir.index','Administrasi IR','M9 12h6m-6 4h6M7 4h10a2 2 0 012 2v14l-3-2-2 2-2-2-2 2-2-2-3 2V6a2 2 0 012-2z'], ['riwayat.index','Riwayat Pengeluaran','M12 8v4l3 3M3 12a9 9 0 1018 0 9 9 0 00-18 0']],
       'PENGATURAN' => [['rak.index','Rak Maket','M4 6h16M4 12h16M4 18h16M6 4v16M18 4v16'], ['akun.index','Manajemen Akun','M17 20h5v-2a4 4 0 00-5-4M9 20H2v-2a4 4 0 015-4m6-4a4 4 0 11-8 0 4 4 0 018 0zm6 2a3 3 0 11-6 0 3 3 0 016 0z']],
     ],

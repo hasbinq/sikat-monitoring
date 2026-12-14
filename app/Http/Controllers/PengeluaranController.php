@@ -15,7 +15,12 @@ class PengeluaranController extends Controller
 {
     public function create(Request $request)
     {
-        return view('pengeluaran.create', ['bidang' => $request->user()->bidang]);
+        $user = $request->user();
+        return view('pengeluaran.create', [
+            'bidang' => $user->bidang,
+            'pilihBidang' => $user->hasRole('ikg'),
+            'bidangList' => Bidang::orderBy('nama_bidang')->get(),
+        ]);
     }
 
     public function store(Request $request)
@@ -27,6 +32,7 @@ class PengeluaranController extends Controller
             'rincian' => ['required', 'array', 'min:1'],
             'rincian.*.stock_code' => ['required', 'string', Rule::exists('material', 'stock_code')],
             'rincian.*.jumlah' => ['required', 'integer', 'min:1'],
+            'bidang_id' => [$user->hasRole('ikg') ? 'required' : 'nullable', 'exists:bidang,bidang_id'],
         ], [
             'rincian.required' => 'Tambahkan minimal satu rincian material.',
             'rincian.*.stock_code.required' => 'Stock code wajib diisi.',
@@ -36,15 +42,18 @@ class PengeluaranController extends Controller
         ], [
             'tanggal_pengambilan' => 'tanggal pengambilan',
             'nama_pengambil' => 'nama pengambil',
+            'bidang_id' => 'bidang',
         ]);
 
-        if (! $user->bidang_id) {
+        // User mencatat untuk bidangnya sendiri; Inventori Kontrol & Gudang memilih bidang pengambil.
+        $bidangId = $user->hasRole('ikg') ? (int) $data['bidang_id'] : $user->bidang_id;
+        if (! $bidangId) {
             return back()->withInput()->withErrors(['nama_pengambil' => 'Akun Anda belum memiliki bidang. Hubungi Inventori Kontrol & Gudang.']);
         }
 
-        $p = DB::transaction(function () use ($data, $user) {
+        $p = DB::transaction(function () use ($data, $user, $bidangId) {
             $p = Pengeluaran::create([
-                'bidang_id' => $user->bidang_id,
+                'bidang_id' => $bidangId,
                 'user_id' => $user->user_id,
                 'tanggal_pengambilan' => $data['tanggal_pengambilan'],
                 'nama_pengambil' => $data['nama_pengambil'],

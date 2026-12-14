@@ -15,8 +15,8 @@ class MaterialSeeder extends Seeder
         fgetcsv($fh); // header
         $batch = [];
         while (($row = fgetcsv($fh)) !== false) {
-            [$sc, $desc, $sat, $wh, $bin] = array_pad($row, 5, null);
-            $batch[] = ['stock_code' => $sc, 'deskripsi' => $desc, 'satuan' => $sat ?: 'EA', 'warehouse' => $wh ?: null, 'bin_code' => $bin ?: null];
+            [$sc, $desc, $sat, $wh, $bin, $stok] = array_pad($row, 6, null);
+            $batch[] = ['stock_code' => $sc, 'deskripsi' => $desc, 'satuan' => $sat ?: 'EA', 'warehouse' => $wh ?: null, 'bin_code' => $bin ?: null, 'stok_tercatat' => $stok === null || $stok === '' ? null : (int) $stok];
             if (count($batch) === 1000) {
                 DB::table('material')->insertOrIgnore($batch);
                 $batch = [];

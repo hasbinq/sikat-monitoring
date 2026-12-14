@@ -15,7 +15,7 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestDox;
 use Tests\TestCase;
 
-/** Pengujian fitur panduan lokasi dan pick-to-light (PL-01 s.d. PL-07). */
+/** Pengujian fitur panduan lokasi dan pick-to-light (PL-01 s.d. PL-07, PL-09 s.d. PL-11). */
 class PickToLightTest extends TestCase
 {
     use RefreshDatabase;
@@ -25,8 +25,8 @@ class PickToLightTest extends TestCase
         parent::setUp();
         $this->seed([MasterSeeder::class, RakMaketSeeder::class]);
         Material::insert([
-            ['stock_code' => '000037622', 'deskripsi' => 'TRANSFORMER', 'satuan' => 'EA', 'warehouse' => 'GP02', 'bin_code' => '160307'],
-            ['stock_code' => '000408906', 'deskripsi' => 'TYRE, PNEUMATIC', 'satuan' => 'EA', 'warehouse' => 'GP01', 'bin_code' => 'LANTAI'],
+            ['stock_code' => '000037622', 'deskripsi' => 'TRANSFORMER', 'satuan' => 'EA', 'warehouse' => 'GP02', 'bin_code' => '160307', 'stok_tercatat' => 4],
+            ['stock_code' => '000408906', 'deskripsi' => 'TYRE, PNEUMATIC', 'satuan' => 'EA', 'warehouse' => 'GP01', 'bin_code' => 'LANTAI', 'stok_tercatat' => 2],
         ]);
         config(['services.pick_to_light.url' => 'http://jembatan.test']);
     }
@@ -105,5 +105,36 @@ class PickToLightTest extends TestCase
         $this->actingAs($this->u('mesin2'))->get('/lokasi/'.$p->pengeluaran_id)->assertForbidden();
         $this->actingAs($this->u('mesin1'))->get('/rak-maket')->assertForbidden();
         $this->actingAs($this->u('ikg'))->get('/rak-maket')->assertOk();
+    }
+
+    #[Test] #[TestDox('PL-09 Pencarian stock code mengembalikan deskripsi, lokasi, stok tercatat, dan rak maket')]
+    public function pl09(): void
+    {
+        $this->actingAs($this->u('mesin1'))->getJson('/material/cari?q=000037622')->assertOk()
+            ->assertJsonFragment(['stock_code' => '000037622', 'deskripsi' => 'TRANSFORMER', 'lokasi' => 'Lorong 16 · Rak 03 · Tingkat 07', 'stok' => 4, 'rak' => 9]);
+    }
+
+    #[Test] #[TestDox('PL-10 Memilih stock code pada formulir langsung menyalakan lampu dan alarm rak maket')]
+    public function pl10(): void
+    {
+        Http::fake(['jembatan.test/nyala' => Http::response(['ok' => true, 'pesan' => 'ON:9'])]);
+        $this->actingAs($this->u('mesin1'))->postJson('/lokasi/nyala-stock', ['stock_code' => '000037622'])
+            ->assertOk()->assertJson(['ok' => true, 'rak' => 9]);
+        Http::assertSent(fn ($req) => $req['rak'] === 9);
+        $this->actingAs($this->u('mesin1'))->postJson('/lokasi/nyala-stock', ['stock_code' => '000408906'])
+            ->assertOk()->assertJson(['ok' => false, 'di_maket' => false]);
+        $this->assertSame(1, PickToLightLog::count());
+    }
+
+    #[Test] #[TestDox('PL-11 Inventori Kontrol & Gudang dapat mencatat pengambilan untuk bidang yang dipilih')]
+    public function pl11(): void
+    {
+        $listrik = \App\Models\Bidang::where('nama_bidang', 'Listrik')->value('bidang_id');
+        $this->actingAs($this->u('ikg'))->get('/formulir')->assertOk()->assertSee('Pilih bidang pengambil');
+        $this->actingAs($this->u('ikg'))->post('/formulir', ['tanggal_pengambilan' => '2026-12-10', 'nama_pengambil' => 'Teknisi B',
+            'rincian' => [['stock_code' => '000037622', 'jumlah' => 1]]])->assertSessionHasErrors('bidang_id');
+        $this->actingAs($this->u('ikg'))->post('/formulir', ['tanggal_pengambilan' => '2026-12-10', 'nama_pengambil' => 'Teknisi B', 'bidang_id' => $listrik,
+            'rincian' => [['stock_code' => '000037622', 'jumlah' => 1]]])->assertSessionHasNoErrors();
+        $this->assertSame($listrik, (int) Pengeluaran::first()->bidang_id);
     }
 }

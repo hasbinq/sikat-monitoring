@@ -7,7 +7,7 @@ mencatat data IR dan status Issue, serta menampilkan dashboard outstanding. Ranc
 
 | Username | Peran | Menu |
 |---|---|---|
-| `ikg` | Inventori Kontrol & Gudang (admin) | Dashboard, Pengeluaran Tanpa IR, Administrasi IR, Riwayat Pengeluaran, Manajemen Akun |
+| `ikg` | Inventori Kontrol & Gudang (admin) | Formulir Pengambilan, Dashboard, Pengeluaran Tanpa IR, Administrasi IR, Riwayat Pengeluaran, Rak Maket, Manajemen Akun |
 | `rendal` | Rendal | Pengeluaran Tanpa IR, Riwayat Pengeluaran |
 | `mesin1`, `mesin2`, `kontrol`, `listrik` | User (operator bidang) | Formulir Pengambilan, Riwayat Pengambilan (bidang sendiri) |
 
@@ -45,7 +45,7 @@ php artisan migrate
 ```
 
 Migrasi ini membuat tabel `rak_maket` dan `pick_to_light_log`, mengisi pemetaan awal 5 rak maket,
-serta melengkapi gudang dan *bin code* material yang sudah ada. Galat `no such table: rak_maket`
+serta melengkapi gudang, *bin code*, dan stok tercatat material yang sudah ada. Galat `no such table: rak_maket`
 berarti langkah ini belum dijalankan.
 
 ## Menjalankan pengujian
@@ -54,7 +54,7 @@ berarti langkah ini belum dijalankan.
 php artisan test --testdox
 ```
 
-35 pengujian: `BlackBoxTest` (BB-01 s.d. BB-16), `HakAksesTest` (HA-01 s.d. HA-11), `PickToLightTest` (PL-01 s.d. PL-07), dan `DataMesin1Test` (rekap 128/110/18).
+38 pengujian: `BlackBoxTest` (BB-01 s.d. BB-16), `HakAksesTest` (HA-01 s.d. HA-11), `PickToLightTest` (PL-01 s.d. PL-07, PL-09 s.d. PL-11), dan `DataMesin1Test` (rekap 128/110/18).
 
 ## Deploy ke Vercel
 
@@ -82,6 +82,11 @@ npx tailwindcss@3.4.17 -c tailwind.config.js -i resources/css/app.css -o public/
 
 - Setelah formulir disimpan, halaman **Lokasi Material** menampilkan gudang dan *bin code* setiap rincian
   (6 digit = lorong, rak, tingkat). Rincian yang lokasinya diwakili maket punya tombol **Nyalakan Rak**.
+- Di **Formulir Pengambilan**, begitu *stock code* diketik lengkap atau dipilih dari saran, deskripsi, satuan, lokasi,
+  dan stok tercatat langsung muncul, lalu lampu dan alarm (*buzzer*) rak maket yang mewakili lokasinya menyala otomatis.
+  Hanya satu rak menyala pada satu waktu; tombol **Padamkan Lampu** mematikannya.
+- Stok tercatat berasal dari laporan PLJ17S per 30/07/2026 (`SIKAT_STOK_PER` di `.env`) dan hanya sebagai informasi.
+- Formulir dapat diisi oleh **User** (bidangnya sendiri) maupun **Inventori Kontrol & Gudang** (memilih bidang pengambil).
 - Menu **Rak Maket** (Inventori Kontrol & Gudang) mengatur pemetaan rak maket 5–9 ke awalan *bin code* dan menguji lampu.
 - Gudang dan *bin code* berasal dari laporan PLJ17S (`database/data/material.csv`, 5.303 stock code memiliki lokasi).
 
